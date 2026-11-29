@@ -87,7 +87,7 @@ export function RdvBloc() {
         Vous venez de mettre un nom sur votre profil. Ce qui se rejoue dans votre relation, lui, continue au prochain silence.
       </p>
       <p className={p}>
-        Un appel de quarante-cinq minutes, offert, en visio. Si l’un de mes accompagnements vous convient, je vous le propose. Sinon, vous repartez avec une lecture claire de votre situation.
+        Un appel de quarante-cinq minutes, offert, en visio. Si l’un de mes accompagnements vous convient, je vous le propose. Sinon, vous repartez avec une lecture claire de votre situation. L’appel vous donne une lecture claire de votre situation et, si vous souhaitez poursuivre, la méthode H3C vous aide ensuite à recevoir par le corps ce qui vous a manqué enfant.
       </p>
       <a
         href="https://h3c.fr/rdv-test"
@@ -95,7 +95,7 @@ export function RdvBloc() {
         style={{ background: 'var(--h3c-accent-primaire)' }}
         data-testid="rdv-bouton"
       >
-        Réserver mon appel de 45 minutes
+        Demander mon appel de 45 minutes
       </a>
     </section>
   )

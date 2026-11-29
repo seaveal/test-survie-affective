@@ -271,7 +271,7 @@ export default function AppRdv() {
     if (!erreurChamp('prenom', etat.r.prenom)) return aller('situation')
     window.scrollTo(0, 0)
   }
-  if (presentation && etat.ecran === 'prenom') return <Cadre large><PageCommerciale page="rdv-accueil" bouton="Demander un créneau" onAction={quitterAccueil} /></Cadre>
+  if (presentation && etat.ecran === 'prenom') return <Cadre large><PageCommerciale page="rdv-accueil" bouton="Demander mon appel de 45 minutes" onAction={quitterAccueil} /></Cadre>
 
   const salut = r.prenom.trim() && etat.ecran !== 'prenom' ? T.merci(r.prenom.trim()) : ''
   const premier = etat.ecran === 'prenom'

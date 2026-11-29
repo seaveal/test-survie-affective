@@ -75,7 +75,7 @@ describe('<ResultPreview> — bloc rendez-vous, seule proposition', () => {
     const { container } = render(<ResultPreview resultat={RESULTAT} envoiReussi />)
     const bouton = screen.getByTestId('rdv-bouton')
     expect(bouton.getAttribute('href')).toBe('https://h3c.fr/rdv-test')
-    expect(bouton.textContent).toBe('Réserver mon appel de 45 minutes')
+    expect(bouton.textContent).toBe('Demander mon appel de 45 minutes')
     expect(container.textContent).not.toMatch(/youcanbook/i)
   })
 

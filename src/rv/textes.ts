@@ -91,7 +91,7 @@ export const TEXTES_RV = {
     suiteProgramme: 'Vous êtes déjà dans un programme Régénération. Retrouvez votre accompagnement dans votre espace.',
     boutonProgramme: 'Retrouver mon accompagnement',
     demande: 'Choisissez le créneau qui vous convient pour mettre des mots sur ce qui se rejoue.',
-    bouton: 'Réserver mon appel de 45 minutes',
+    bouton: 'Demander mon appel de 45 minutes',
     sousBouton: 'Offert, 45 minutes, en visio.',
     /** Porte WhatsApp vers le 07, sous l'appel (plan unique du 16/11/2026, lot 2 bis). */
     whatsapp: 'Vous préférez en parler d’abord ?',

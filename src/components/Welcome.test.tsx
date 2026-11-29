@@ -39,7 +39,7 @@ describe('Accueil approuvé — parcours et information avant capture', () => {
     render(<Welcome onCommencer={() => {}} />)
     expect(screen.getByText(/Après les premières, on vous demande votre email/)).toBeInTheDocument()
     expect(screen.getByText(/Votre profil et votre séance vous sont envoyés dans tous les cas/)).toBeInTheDocument()
-    expect(screen.getByRole('link', {name:/Réserver mon appel offert de 45 minutes/})).toHaveAttribute('href','https://h3c.fr/XyHCN')
+    expect(screen.getByRole('link', {name:/Demander mon appel de 45 minutes/})).toHaveAttribute('href','https://h3c.fr/XyHCN')
   })
 })
 

@@ -18,6 +18,7 @@ const EMAIL = 'cyrille+rv@cyrillenovou.com'
 type Appel = { methode: string, chemin: string, corps: Record<string, unknown> | null }
 let appels: Appel[]
 let reglage: {
+  videoJeton?: string
   debut?: number | 'reseau' | { status: number, delai: number }
   put?: 'reseau' | number
   lead?: boolean
@@ -35,6 +36,9 @@ function fauxServeur(url: string, init?: RequestInit): Promise<Response> {
   const u = new URL(url)
   const corps = init?.body ? (JSON.parse(init.body as string) as Record<string, unknown>) : null
   appels.push({ methode: init?.method ?? 'GET', chemin: u.pathname + u.search, corps })
+  if (u.pathname === '/api/video-resultat/film') {
+    return Promise.resolve(repondre(200, { statut: 'prete', videoUrl: '/film.mp4', afficheUrl: '/affiche.jpg' }))
+  }
   if (u.pathname === '/api/test-debut') {
     if (reglage.debut === 'reseau') return Promise.reject(new TypeError('Failed to fetch'))
     const d = reglage.debut
@@ -57,7 +61,7 @@ function fauxServeur(url: string, init?: RequestInit): Promise<Response> {
   if (u.pathname === '/api/rv-complete') {
     const fin = typeof reglage.fin === 'function' ? reglage.fin(corps) : reglage.fin
     if (fin) return Promise.resolve(repondre(fin))
-    return Promise.resolve(repondre(200, { contact_id: 'c', bilan_id: 'b', priorite: 'attachement', priorite_2: 'securite', scores: {} }))
+    return Promise.resolve(repondre(200, { videoJeton: reglage.videoJeton, contact_id: 'c', bilan_id: 'b', priorite: 'attachement', priorite_2: 'securite', scores: {} }))
   }
   return Promise.resolve(repondre(200, { ok: true }))
 }
@@ -106,16 +110,30 @@ async function parcours(user: ReturnType<typeof userEvent.setup>, s1 = 'Non', co
   await finDuBilan(user, s1)
 }
 
-/** La réponse de sécurité n'existe nulle part hors de l'écran : ni corps, ni stockage. */
-function attendreS1Absente() {
-  const corps = appels.map((a) => JSON.stringify(a.corps ?? {})).join('\n')
-  expect(corps).not.toMatch(/securite|S1|"oui"|"non"|sans_reponse|danger/i)
+/** Seul le booléen de fin peut sortir de l'écran, y compris au rejeu. */
+function verifierSecurite(securiteOui: boolean) {
+  for (const { chemin, corps } of appels) {
+    const reste = { ...corps }
+    if (chemin === '/api/rv-complete') {
+      expect(reste.securiteOui).toBe(securiteOui)
+      delete reste.securiteOui
+    }
+    expect(JSON.stringify(reste)).not.toMatch(/securite|S1|"oui"|"non"|sans_reponse|danger/i)
+  }
   for (const stock of [localStorage, sessionStorage]) {
     for (let k = 0; k < stock.length; k++) {
       const cle = stock.key(k) as string
       // Seules clés admises : le jeton du cycle et la file des fins (SPEC §1 et §3).
       expect(['rv.reprise', 'rv.fin-en-attente']).toContain(cle)
-      expect(stock.getItem(cle)).not.toMatch(/securite|S1|"oui"|"non"|sans_reponse/i)
+      const valeur = stock.getItem(cle)!
+      if (cle === 'rv.fin-en-attente') {
+        for (const { securiteOui: oui, ...reste } of JSON.parse(valeur)) {
+          expect(oui).toBe(securiteOui)
+          expect(JSON.stringify(reste)).not.toMatch(/securite|S1|"oui"|"non"|sans_reponse/i)
+        }
+        continue
+      }
+      expect(valeur).not.toMatch(/securite|S1|"oui"|"non"|sans_reponse/i)
     }
   }
 }
@@ -156,6 +174,7 @@ describe('e2e RETROUVEZ-VOUS', () => {
   })
 
   it('parcours complet : email à la 3e, 25 + 2 questions, « Je préfère ne pas répondre » accepté, rv-complete, bouton rdv-retrouvez', async () => {
+    reglage.videoJeton = 'film'
     const user = userEvent.setup()
     render(<AppRV />)
     await user.click(screen.getByTestId('cta-haut'))
@@ -212,7 +231,7 @@ describe('e2e RETROUVEZ-VOUS', () => {
     await waitFor(() => expect(vers('/api/rv-complete')).toHaveLength(1))
     const fin = vers('/api/rv-complete')[0].corps!
     expect(Object.keys(fin).sort()).toEqual([
-      'consentement_marketing', 'email', 'event_id', 'fbc', 'fbp', 'jeton', 'landing_url', 'pret_a_agir', 'reponses', 'situation', 'utm',
+      'consentement_marketing', 'email', 'event_id', 'fbc', 'fbp', 'jeton', 'landing_url', 'pret_a_agir', 'reponses', 'securiteOui', 'situation', 'utm',
     ])
     expect(fin).toMatchObject({
       jeton: JETON,
@@ -227,6 +246,7 @@ describe('e2e RETROUVEZ-VOUS', () => {
     expect(vers('/api/test-complete')).toHaveLength(0)
 
     // Une sauvegarde par réponse après l'email, C2 comprise (24), avec le dernier état.
+    expect(await screen.findByLabelText('Votre vidéo de résultat')).toHaveAttribute('src', '/film.mp4')
     const puts = vers('/api/test-progression', 'PUT')
     expect(puts).toHaveLength(24)
     expect(puts.at(-1)!.corps).toEqual({
@@ -239,10 +259,10 @@ describe('e2e RETROUVEZ-VOUS', () => {
     expect(leads()).toHaveLength(1)
     expect(await screen.findByText(TEXTES_RV.resultat.emailOk)).toBeInTheDocument()
     await waitFor(() => expect(localStorage.getItem('rv.reprise')).toBeNull())
-    attendreS1Absente()
+    verifierSecurite(false)
   })
 
-  it('sécurité « Oui » : le bloc d’urgence en tête de page, à la place du bouton, rien d’enregistré', async () => {
+  it('sécurité « Oui » : le bloc d’urgence en tête de page, à la place du bouton, oui transmis à la fin', async () => {
     const user = userEvent.setup()
     render(<AppRV />)
     await parcours(user, 'Oui')
@@ -259,7 +279,7 @@ describe('e2e RETROUVEZ-VOUS', () => {
     expect(screen.getByTestId('scores')).toBeInTheDocument()
     await waitFor(() => expect(vers('/api/rv-complete')).toHaveLength(1))
     expect(vers('/api/rv-complete')[0].corps!.reponses).toEqual(REPONSES_PLAN)
-    attendreS1Absente()
+    verifierSecurite(true)
   })
 
   it('sécurité « Je préfère ne pas répondre » : la suite personnalisée reste accessible par email', async () => {
@@ -268,7 +288,7 @@ describe('e2e RETROUVEZ-VOUS', () => {
     await parcours(user, 'Je préfère ne pas répondre')
     expect(await screen.findByTestId('suite-bilan-email')).toBeInTheDocument()
     expect(screen.queryByTestId('urgence')).toBeNull()
-    attendreS1Absente()
+    verifierSecurite(false)
   })
 
   it('priorité à 5 ou moins : la phrase « ressources » remplace la restitution, sans seconde priorité (03/11)', async () => {
@@ -429,7 +449,7 @@ describe('e2e RETROUVEZ-VOUS', () => {
     const file = JSON.parse(localStorage.getItem('rv.fin-en-attente') ?? '[]')
     expect(file).toHaveLength(1)
     expect(file[0]).toMatchObject({ jeton: JETON, reponses: REPONSES_PLAN })
-    attendreS1Absente()
+    verifierSecurite(false)
     unmount()
     reglage.fin = undefined
     render(<AppRV />)

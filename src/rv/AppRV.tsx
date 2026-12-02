@@ -63,6 +63,7 @@ function AppRV() {
     return (
       <ResultatRV
         resultat={s.resultat}
+        videoJeton={s.videoJeton}
         securite={s.securite}
         envoiReussi={s.envoiReussi}
         envoiEnCours={s.envoiEnCours}

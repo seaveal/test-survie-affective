@@ -72,6 +72,7 @@ export interface TestCompletePayload {
 }
 
 export type TestCompleteResponse = Delivery | {
+  videoJeton?: string | null
   contact_id: string
   test_id: string
   cadeau_coupon_expire_le: string
@@ -670,6 +671,7 @@ export function envoyerJalon(jalon: Jalon): void {
 // ---------------------------------------------------------------------------
 
 export interface RvCompletePayload {
+  securiteOui: boolean
   submission?: string
   email?: string
   prenom?: string
@@ -686,6 +688,7 @@ export interface RvCompletePayload {
 }
 
 export type RvCompleteResponse = Delivery | {
+  videoJeton?: string | null
   contact_id: string
   bilan_id: string
   priorite: string
@@ -721,7 +724,7 @@ export function viderFinsRvEnAttente(): void {
 /** Enveloppe de /api/test-complete (capture, UTM, fbp, fbc, page) plus le contenu du bilan. */
 export function buildRvPayload(
   capture: CaptureValues | null,
-  contenu: Pick<RvCompletePayload, 'reponses' | 'situation' | 'pret_a_agir'>,
+  contenu: Pick<RvCompletePayload, 'reponses' | 'situation' | 'pret_a_agir' | 'securiteOui'>,
 ): RvCompletePayload {
   const { utm, fbp, fbc, landing_url } = buildPayload(capture, {} as Resultat)
   return { ...(capture ? champsCapture(capture) : {}), utm, fbp, fbc, landing_url, ...contenu }
@@ -789,4 +792,29 @@ export async function lireOrientationRv(contact: string): Promise<'rdv' | 'progr
 
 export function lienSuiteRv(contact: string): string {
   return `${getApiUrl()}/api/rv-suite?c=${encodeURIComponent(contact)}`
+}
+
+export interface EtatVideo {
+  statut: 'en_preparation' | 'prete' | 'absente'
+  videoUrl: string | null
+  afficheUrl: string | null
+}
+
+function cheminVideo(jeton: string) {
+  return `${getApiUrl()}/api/video-resultat/${encodeURIComponent(jeton)}`
+}
+
+export async function lireEtatVideo(jeton: string, signal: AbortSignal): Promise<EtatVideo | null> {
+  const res = await fetch(cheminVideo(jeton), { signal, cache: 'no-store' })
+  if (res.status === 404 || res.status === 410) return { statut: 'absente', videoUrl: null, afficheUrl: null }
+  return res.ok ? res.json() : null
+}
+
+export function evenementVideo(jeton: string, type: 'lecture' | 'fin' | 'clic_appel') {
+  void fetch(`${cheminVideo(jeton)}/evenement`, {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ type }),
+  }).catch(() => {})
 }

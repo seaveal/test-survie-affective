@@ -66,9 +66,6 @@ export const TEXTES_RV = {
     422: "Votre adresse n'a pas pu être enregistrée. Vérifiez-la, puis validez à nouveau.",
     410: 'Cette adresse a été supprimée de nos fichiers. Indiquez une autre adresse pour continuer.',
   },
-  securite: {
-    note: "Votre réponse reste sur cet écran : elle n'est ni envoyée ni enregistrée.",
-  },
   resultat: {
     priorite: 'Votre priorité',
     /** Titre de la liste des cinq scores. */

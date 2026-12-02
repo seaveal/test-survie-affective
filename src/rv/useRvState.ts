@@ -94,8 +94,7 @@ export function useRvState() {
   const [etape, setEtape] = useState<EtapeRv>(sources.stocke || sources.contact ? 'chargement' : 'welcome')
   const [indexCourant, setIndexCourant] = useState(0)
   const [corps, setCorps] = useState<CorpsRv>(corpsVide)
-  // Question de sécurité : en mémoire d'écran seulement, jamais dans un corps de
-  // requête ni dans le stockage local (SPEC §1). Elle ne change que le résultat affiché.
+  const [videoJeton, setVideoJeton] = useState<string | null>(null)
   const [securite, setSecurite] = useState<ReponseSecurite | null>(null)
   const [resultat, setResultat] = useState<ResultatRv | null>(null)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
@@ -113,7 +112,7 @@ export function useRvState() {
   const repriseLancee = useRef(false)
   const captureEnVolRef = useRef(false)
   // Fin refusée faute d'email (jeton tué) : réponses gardées, l'email est redemandé.
-  const finEnAttenteRef = useRef<CorpsRv | null>(null)
+  const finEnAttenteRef = useRef<(CorpsRv & { securiteOui: boolean }) | null>(null)
   const maxAtteint = useRef(0)
   const corpsRef = useRef<CorpsRv>(corpsVide)
   // Sauvegarde sans rafale : une requête à la fois, la suivante part avec le dernier état.
@@ -229,13 +228,16 @@ export function useRvState() {
     })
   }, [jalon, restaurer])
 
+  const cycle = useRef(0)
   const recommencer = useCallback(() => {
+    cycle.current++
     viderFinsRvEnAttente()
     garderJeton(null)
     setEtape('welcome')
     setIndexCourant(0)
     setResultat(null)
     setSecurite(null)
+    setVideoJeton(null)
     setEnvoiEnCours(false)
     setEnvoiReussi(false)
     setEnvoiRefuse(false)
@@ -263,20 +265,22 @@ export function useRvState() {
    * est rouvert, réponses gardées, et la fin repart par email.
    */
   const envoyerFin = useCallback(
-    async (c: CorpsRv) => {
+    async (c: CorpsRv & { securiteOui: boolean }) => {
       const jeton = jetonRef.current
       const capture = captureRef.current
+      const cycleEnvoi = cycle.current
       const redemanderEmail = () => {
         finEnAttenteRef.current = c
         setEtape('capture')
       }
       if (!jeton && !capture) return redemanderEmail()
-      const payload = buildRvPayload(capture, { reponses: c.reponses, situation: c.situation, pret_a_agir: c.pret_a_agir })
+      const payload = buildRvPayload(capture, { reponses: c.reponses, situation: c.situation, pret_a_agir: c.pret_a_agir, securiteOui: c.securiteOui })
       if (jeton) payload.jeton = jeton
       payload.event_id = (!jeton && eventIdRef.current) || nouvelEventId()
       setEnvoiEnCours(true)
       try {
         const res = await submitRvComplete(payload)
+        if (cycle.current !== cycleEnvoi) return
         if (res && 'refus' in res) {
           if (res.refus === 404 && jeton && !capture) {
             oublierJeton(jeton)
@@ -286,6 +290,7 @@ export function useRvState() {
           return
         }
         if (res !== null) {
+          setVideoJeton('videoJeton' in res ? res.videoJeton ?? null : null)
           // Sans jeton, le serveur envoie le Lead à la fin : le Pixel le suit ici.
           if (!jeton) emettreLead()
           garderJeton(null)
@@ -293,7 +298,7 @@ export function useRvState() {
         }
         setEnvoiReussi(res !== null)
       } finally {
-        setEnvoiEnCours(false)
+        if (cycle.current === cycleEnvoi) setEnvoiEnCours(false)
       }
     },
     [emettreLead, oublierJeton],
@@ -344,7 +349,7 @@ export function useRvState() {
       setResultat(composerResultatRv(corpsRef.current.reponses))
       setEtape('resultat')
       // `rv_test_fini` est compté par /api/rv-complete, jamais par la page.
-      void envoyerFin(corpsRef.current)
+      void envoyerFin({ ...corpsRef.current, securiteOui: v === 'oui' })
     },
     [envoyerFin],
   )
@@ -410,6 +415,7 @@ export function useRvState() {
     indexCourant,
     corps,
     securite,
+    videoJeton,
     resultat,
     envoiEnCours,
     envoiReussi,

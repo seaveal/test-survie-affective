@@ -45,6 +45,7 @@ const JETON = 'h1.' + 'a'.repeat(40)
 type Appel = { methode: string; chemin: string; corps: Record<string, unknown> | null }
 let appels: Appel[]
 let reglage: {
+  videoJeton?: string
   debut?: number | 'reseau' | { status: number; delai: number }
   put?: 'reseau' | number
   lead?: boolean
@@ -62,6 +63,9 @@ function fauxServeur(url: string, init?: RequestInit): Promise<Response> {
   const u = new URL(url)
   const corps = init?.body ? (JSON.parse(init.body as string) as Record<string, unknown>) : null
   appels.push({ methode: init?.method ?? 'GET', chemin: u.pathname + u.search, corps })
+  if (u.pathname === '/api/video-resultat/film') {
+    return Promise.resolve(repondre(200, { statut: 'prete', videoUrl: '/film.mp4', afficheUrl: '/affiche.jpg' }))
+  }
   if (u.pathname === '/api/test-debut') {
     if (reglage.debut === 'reseau') return Promise.reject(new TypeError('Failed to fetch'))
     const d = reglage.debut
@@ -83,7 +87,7 @@ function fauxServeur(url: string, init?: RequestInit): Promise<Response> {
   if (u.pathname === '/api/test-jalon') return Promise.resolve(repondre(204))
   const fin = typeof reglage.fin === 'function' ? reglage.fin(corps) : reglage.fin
   if (fin) return Promise.resolve(repondre(fin))
-  return Promise.resolve(repondre(200, { contact_id: 'c', test_id: 't', cadeau_coupon_expire_le: '', nurturing_planifie: 0 }))
+  return Promise.resolve(repondre(200, { videoJeton: reglage.videoJeton, contact_id: 'c', test_id: 't', cadeau_coupon_expire_le: '', nurturing_planifie: 0 }))
 }
 
 const vers = (chemin: string, methode = 'POST') =>
@@ -159,6 +163,7 @@ describe('e2e livraison 2 : email après la 3e réponse', () => {
   })
 
   it('chemin nominal : email après la 3e, PUT, fin directe avec jeton, un seul lead, trois jalons', async () => {
+    reglage.videoJeton = 'film'
     const user = userEvent.setup()
     render(<App />)
     await commencerLeTest(user)
@@ -190,6 +195,7 @@ describe('e2e livraison 2 : email après la 3e réponse', () => {
     expect(await screen.findByRole('button', { name: /Recommencer le test/i })).toBeInTheDocument()
     expect(screen.queryByTestId('capture-screen')).not.toBeInTheDocument()
 
+    expect(await screen.findByLabelText('Votre vidéo de résultat')).toHaveAttribute('src', '/film.mp4')
     const puts = vers('/api/test-progression', 'PUT')
     expect(puts).toHaveLength(21) // réponses 4 à 24 ; la 25e part dans test-complete
     expect(puts.every((p) => p.corps!.jeton === JETON)).toBe(true)

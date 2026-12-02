@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { lireJetonContact, lireOrientationRv, lienSuiteRv } from '../api/client'
 import { DisclaimerFooter } from '../components/DisclaimerFooter'
+import { VideoDuJeton } from '../components/VideoResultat'
 import { PorteWhatsApp } from '../components/PorteWhatsApp'
 import { niveau } from '../domain/rv/scoring'
 import { DIMENSIONS_RV, type ResultatRv } from '../domain/rv/types'
@@ -15,7 +16,7 @@ const carte = { background: 'var(--h3c-fond-card)' }
 
 interface Props {
   resultat: ResultatRv
-  /** Réponse à la question de sécurité, gardée en mémoire d'écran seulement. */
+  videoJeton?: string | null
   securite: ReponseSecurite | null
   envoiReussi: boolean
   envoiEnCours: boolean
@@ -96,7 +97,7 @@ function Urgence() {
   )
 }
 
-export function ResultatRV({ resultat, securite, envoiReussi, envoiEnCours, envoiRefuse, accepterSuite, onRecommencer }: Props) {
+export function ResultatRV({ resultat, videoJeton, securite, envoiReussi, envoiEnCours, envoiRefuse, accepterSuite, onRecommencer }: Props) {
   const p1 = RESTITUTIONS_RV.priorites[resultat.priorite]
   // Priorité à 5 ou moins (« Ressources disponibles ») : la phrase de ce niveau remplace la
   // restitution, qui affirmerait une difficulté, et aucune seconde priorité n'est montrée
@@ -178,6 +179,7 @@ export function ResultatRV({ resultat, securite, envoiReussi, envoiEnCours, envo
         {envoiReussi && accepterSuite && <SuiteParEmail accepter={accepterSuite} />}
       </section>
 
+      {!urgence && <VideoDuJeton jeton={videoJeton} />}
       {!urgence && <SuiteDuBilan />}
 
 

@@ -14,11 +14,14 @@ import { useState } from 'react'
 import { getProfil } from '../domain/result'
 import type { Resultat } from '../domain/types'
 import { DisclaimerFooter } from './DisclaimerFooter'
+import { BoutonAppel } from './BoutonAppel'
+import { VideoDuJeton } from './VideoResultat'
 import { PorteWhatsApp } from './PorteWhatsApp'
 
 interface Props {
   resultat: Pick<Resultat, 'profilDominant'>
   envoiReussi: boolean
+  videoJeton?: string | null
   apercu?: boolean
   envoiEnCours?: boolean
   /** Fin refusée par l'API (4xx) : rien n'est conservé ni envoyé. */
@@ -78,7 +81,7 @@ function SuiteParEmail({ accepter }: { accepter: () => Promise<boolean> }) {
 // de quarante-cinq minutes. Lien court suivi `h3c.fr/rdv-test` (utm page-resultat, créé le 18/10),
 // jamais l'URL YouCanBookMe en dur. Texte court écrit directement (exception du 12/10),
 // sans date ni compte de créneaux : la page est evergreen.
-export function RdvBloc() {
+export function RdvBloc({ videoJeton }: { videoJeton?: string | null }) {
   const p = 'mt-4 text-base leading-relaxed'
   return (
     <section className="mx-6 mb-6" data-testid="rdv-bloc">
@@ -89,19 +92,13 @@ export function RdvBloc() {
       <p className={p}>
         Un appel de quarante-cinq minutes, offert, en visio. Si l’un de mes accompagnements vous convient, je vous le propose. L’appel vous donne une lecture claire de votre situation et, si vous souhaitez poursuivre, la méthode H3C vous aide ensuite à recevoir par le corps ce qui vous a manqué enfant.
       </p>
-      <a
-        href="https://h3c.fr/rdv-test"
-        className="mt-6 block rounded-lg px-6 py-4 text-center text-base font-medium text-white shadow-md transition hover:scale-[1.02]"
-        style={{ background: 'var(--h3c-accent-primaire)' }}
-        data-testid="rdv-bouton"
-      >
-        Demander mon appel de 45 minutes
-      </a>
+      <VideoDuJeton jeton={videoJeton} />
+      <BoutonAppel />
     </section>
   )
 }
 
-export function ResultPreview({ resultat, envoiReussi, apercu = false, envoiEnCours = false, envoiRefuse = false, accepterSuite }: Props) {
+export function ResultPreview({ resultat, videoJeton, envoiReussi, apercu = false, envoiEnCours = false, envoiRefuse = false, accepterSuite }: Props) {
   const profil = getProfil(resultat.profilDominant)
 
   return (
@@ -180,7 +177,7 @@ export function ResultPreview({ resultat, envoiReussi, apercu = false, envoiEnCo
       {/* Une seule proposition sur la page de résultat : l'appel de quarante-cinq minutes
           (décision Cyrille du 18/10/2026). Le kit (vidéo + bloc) a été retiré ce jour ;
           la vente du kit vit sur sa propre page. */}
-      <RdvBloc />
+      <RdvBloc videoJeton={videoJeton} />
 
       {/* Porte WhatsApp vers le 07 (Ficiel), sous l'appel (plan unique du 16/11/2026, lot 2 bis).
           Pas sur l'aperçu : la personne n'a pas fait le Test. */}

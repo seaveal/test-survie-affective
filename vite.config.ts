@@ -1,9 +1,21 @@
+import type { Connect } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+// Même réécriture interne que sur l’hébergement statique.
+const routeVideo: Connect.NextHandleFunction = (req, _res, next) => {
+  if (/^\/video\/[^/?]+\/?(?:\?|$)/.test(req.url ?? '')) req.url = '/video/index.html'
+  next()
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  build: { rollupOptions: { input: ['index.html', 'video/index.html'] } },
+  plugins: [react(), tailwindcss(), {
+    name: 'route-video',
+    configureServer(server) { server.middlewares.use(routeVideo) },
+    configurePreviewServer(server) { server.middlewares.use(routeVideo) },
+  }],
   test: {
     globals: true,
     environment: 'jsdom',

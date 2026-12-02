@@ -78,7 +78,7 @@ export const contexteRv: QuestionContexte[] = [
   },
 ]
 
-/** Sécurité, dernière question, hors score. La réponse reste dans l'écran, jamais envoyée ni gardée. */
+/** Sécurité, dernière question, hors score. Seul le booléen securiteOui est transmis à la fin. */
 export type ReponseSecurite = 'oui' | 'non' | 'sans_reponse'
 
 export const questionSecurite: { enonce: string, options: { valeur: ReponseSecurite, texte: string }[] } = {

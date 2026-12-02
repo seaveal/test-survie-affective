@@ -276,7 +276,9 @@ export function useTestState(): UseTestState {
     })
   }, [jalon, restaurer])
 
+  const cycle = useRef(0)
   const recommencer = useCallback(() => {
+    cycle.current++
     viderFinsEnAttente()
     garderJetonReprise(null)
     setEtape('welcome')
@@ -312,6 +314,7 @@ export function useTestState(): UseTestState {
     async (nouvelles: Reponses, r: Resultat) => {
       const jeton = jetonRef.current
       const capture = captureRef.current
+      const cycleEnvoi = cycle.current
       const redemanderEmail = () => {
         finEnAttenteRef.current = { nouvelles, r }
         setEtape('capture')
@@ -330,6 +333,7 @@ export function useTestState(): UseTestState {
       setEnvoiEnCours(true)
       try {
         const res = await submitTestComplete(payload)
+        if (cycle.current !== cycleEnvoi) return
         if (res && 'refus' in res) {
           // Jeton inconnu et pas d'email (page rechargée, puis jeton tué) : pas un refus de l'adresse.
           if (res.refus === 422 && jeton && !capture) {
@@ -348,7 +352,7 @@ export function useTestState(): UseTestState {
         setApiResponse(res)
         setEnvoiReussi(res !== null)
       } finally {
-        setEnvoiEnCours(false)
+        if (cycle.current === cycleEnvoi) setEnvoiEnCours(false)
       }
     },
     [emettreLead, oublierJeton],

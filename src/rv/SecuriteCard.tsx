@@ -1,5 +1,4 @@
 import { questionSecurite, type ReponseSecurite } from './questions'
-import { TEXTES_RV } from './textes'
 
 interface Props {
   onChoisir: (valeur: ReponseSecurite) => void
@@ -33,9 +32,6 @@ export function SecuriteCard({ onChoisir, valeurChoisie }: Props) {
           )
         })}
       </ul>
-      <p className="text-sm" style={{ color: 'var(--h3c-texte-secondaire)' }}>
-        {TEXTES_RV.securite.note}
-      </p>
     </section>
   )
 }

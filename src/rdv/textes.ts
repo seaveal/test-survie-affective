@@ -71,6 +71,7 @@ export const T = {
     aucun: 'Aucun fuseau ne correspond à cette recherche.',
   },
   confirmation: {
+    temoignage: 'Jean-Luc, témoignage vidéo après son séminaire.',
     bandeau: 'Votre demande est bien envoyée. Elle ne sera confirmée qu’après la réponse de Cyrille, sous 24 heures.',
     creneau: 'Créneau demandé :',
     titre: 'Voici ce qui se passe maintenant',

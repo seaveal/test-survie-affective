@@ -1,3 +1,6 @@
+import { render } from '@testing-library/react'
+import { createElement } from 'react'
+import { PageCommerciale } from '../commercial/PageCommerciale'
 import { describe, expect, it } from 'vitest'
 import {
   canonique, chercherFuseaux, creneauEnClair, erreurChamp, fuseauUtile, grouperParJour,
@@ -5,6 +8,12 @@ import {
 } from './logique'
 
 const ms = (iso: string) => Date.parse(iso)
+
+it("rend le témoignage de Glawdys à 4 min 34 sur l’accueil RDV", () => {
+  const { container } = render(createElement(PageCommerciale, { page: 'rdv-accueil', bouton: 'Demander mon appel de 45 minutes', onAction: () => {} }))
+  const video = container.querySelector('video[data-temoignage="glawdys"]')
+  expect(video?.getAttribute('src')).toMatch(/#t=274$/)
+})
 
 describe('fuseaux', () => {
   it('écarte UTC, Etc/… et le vide, garde un fuseau réel', () => {

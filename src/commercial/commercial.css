@@ -13,3 +13,6 @@
 .saq-commercial .saq-cover{display:block;width:180px;height:auto;margin:0 auto 32px;filter:drop-shadow(0 10px 14px #0002)}
 .saq-commercial .saq-book-command{font-size:16px}.saq-commercial .saq-book-command h2{margin-top:0}
 @media(max-width:480px){.saq-commercial{padding-top:28px}.saq-commercial .saq-action{width:100%}.saq-commercial th,.saq-commercial td{padding:9px 6px}}
+.saq-commercial .saq-temoignage{margin:1.2em 0}
+.saq-commercial .saq-temoignage video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;background:black}
+.saq-commercial .saq-temoignage figcaption{margin-top:.4em;font-size:.875em;color:var(--h3c-texte-principal,#2c2420);opacity:.8}

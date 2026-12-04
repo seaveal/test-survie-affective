@@ -39,6 +39,7 @@ const ECRAN_DU_CHAMP: Record<string, Ecran> = {
   prenom: 'prenom', situation: 'situation', anciennete: 'anciennete', objectif: 'objectif', nom: 'coordonnees',
   email: 'coordonnees', telephone: 'coordonnees', provenance: 'provenance', fuseau: 'creneau',
 }
+const temoignagesLus = new Set<string>()
 const CONTACT = 'cyrille@souverainauquotidien.com'
 const VIDEO = import.meta.env?.VITE_RDV_VIDEO_URL as string | undefined
 const AFFICHE = import.meta.env?.VITE_RDV_VIDEO_POSTER as string | undefined
@@ -144,6 +145,18 @@ export default function AppRdv() {
   const titre = useRef<HTMLHeadingElement>(null)
   useClavier()
   useBandeau()
+
+  useEffect(() => {
+    function suivreLecture({ target }: Event) {
+      if (!(target instanceof HTMLVideoElement)) return
+      const prenom = target.dataset.temoignage
+      if (!prenom || temoignagesLus.has(prenom)) return
+      temoignagesLus.add(prenom)
+      window.h3cTrack?.('temoignage_lecture', { prenom, page: location.hostname + location.pathname })
+    }
+    document.addEventListener('play', suivreLecture, true)
+    return () => document.removeEventListener('play', suivreLecture, true)
+  }, [])
 
   const ordre = useMemo<Ecran[]>(
     () => ['prenom', 'situation', 'anciennete', 'objectif', 'coordonnees', ...(etat.origine ? [] : ['provenance' as Ecran]), 'creneau'],
@@ -647,6 +660,15 @@ function Confirmation({ etat, titre }: { etat: Etat; titre: RefObject<HTMLHeadin
             {T.confirmation.son}
           </button>
         </div>
+      )}
+      {!VIDEO && (
+        <figure className="mt-4">
+          <video controls preload="none" playsInline width={1280} height={720} data-temoignage="jean-luc"
+            poster="https://regeneration.souverainauquotidien.com/media/temoignages/jean-luc.jpg"
+            src="https://regeneration.souverainauquotidien.com/media/temoignages/jean-luc.mp4#t=620"
+            aria-label="Témoignage vidéo, Jean-Luc" className="w-full rounded-xl bg-black" />
+          <figcaption className="mt-2 text-sm">{T.confirmation.temoignage}</figcaption>
+        </figure>
       )}
       <ol className="mt-6 space-y-4">
         {(etat.fini?.confirmed ? [['Rendez-vous', 'Votre créneau est réservé. Retrouvez le lien Zoom dans la confirmation de votre rendez-vous.'], ['Préparation', 'Prévoyez un endroit où vous pouvez parler librement.']] : T.confirmation.etapes).map(([quand, quoi], i) => (

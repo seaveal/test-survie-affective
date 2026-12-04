@@ -426,10 +426,14 @@ test.describe('appareil en UTC', () => {
     await page.getByLabel('Chercher une ville').fill('vancouver')
     await page.getByRole('button', { name: /Vancouver/ }).first().click()
     await expect(page.getByText('heure de Vancouver')).toBeVisible()
-    await page.getByRole('radio', { name: '09:30' }).click() // 06/11 : 18:30 à Paris, UTC−8 à Vancouver
+    // Le navigateur fournit les règles de fuseau de sa version pour cet instant.
+    const heureLocale = await page.evaluate((timestamp) => new Intl.DateTimeFormat('fr-FR', {
+      timeZone: 'America/Vancouver', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
+    }).format(timestamp), CRENEAUX[0])
+    await page.getByRole('radio', { name: heureLocale, exact: true }).click()
     await page.getByRole('button', { name: 'Demander ce créneau' }).click()
     await expect(page.getByText('Votre demande est bien envoyée.', { exact: false })).toBeVisible()
-    expect(j.reserver[0]).toMatchObject({ fuseau: 'America/Vancouver' })
+    expect(j.reserver[0]).toMatchObject({ fuseau: 'America/Vancouver', creneau: CRENEAUX[0] })
   })
 })
 

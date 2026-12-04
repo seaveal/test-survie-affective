@@ -1,0 +1,26 @@
+/* Pages de lecture indépendantes des applications du Test et de RDV. */
+html[data-saq-theme] body { padding: 0; background: var(--paper); color: var(--ink); }
+.saq-shell .saq-brand { font-size: clamp(21px, 2vw, 30px); letter-spacing: -.04em; }
+.saq-shell .saq-brand small { font-size: 12px; letter-spacing: 0; }
+body[data-saq-site] > #saq-content {
+  width: min(46rem, calc(100% - 40px)); margin: clamp(32px, 6vw, 80px) auto;
+  font-family: var(--font-body); line-height: 1.7; overflow-wrap: anywhere;
+}
+#saq-content h1 {
+  margin: 0 0 24px; padding: 0 0 24px; border-bottom: 1px solid #cfcec2;
+  font: 400 clamp(36px, 5vw, 60px)/1.08 var(--font-title); color: var(--ink);
+  letter-spacing: -.04em;
+}
+#saq-content h2 { margin: 2em 0 .55em; color: var(--ink); font-size: clamp(24px, 3vw, 32px); }
+#saq-content :is(p, li) { font-size: clamp(16px, 1.3vw, 18px); }
+#saq-content a, body > footer a { color: var(--accent); text-underline-offset: .2em; }
+#saq-content th { background: var(--sage); }
+#saq-content :is(td, th) { border-color: #cfcec2; }
+body > footer { width: min(46rem, calc(100% - 40px)); margin: 32px auto; border-color: #cfcec2; }
+@media (max-width: 600px) {
+  #saq-content :is(td, th) { padding: 6px; font-size: 14px; }
+}
+@media print {
+  body[data-saq-site] > #saq-content { width: auto; margin: 0; }
+  #saq-content h2 { break-after: avoid; }
+}

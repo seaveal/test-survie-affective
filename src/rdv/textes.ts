@@ -18,7 +18,7 @@ export const T = {
   pitch: [
     'Cet appel de quarante-cinq minutes, en visio, est offert à toute personne qui retrouve la même histoire d’une relation à l’autre.',
     'Si l’un de mes accompagnements vous convient, je vous le présente.',
-    'Vous repartez avec une lecture claire de votre situation. L’appel vous donne une lecture claire de votre situation et, si vous souhaitez poursuivre, la méthode H3C vous aide ensuite à recevoir par le corps ce qui vous a manqué enfant. Prévoyez un endroit où vous pouvez parler librement.',
+    'Vous repartez avec une lecture claire de votre situation. L’appel vous donne une lecture claire de votre situation et, si vous souhaitez poursuivre, la méthode H3C vous aide ensuite à recevoir par le corps l’affection qui vous a manqué enfant. Prévoyez un endroit où vous pouvez parler librement.',
   ],
   continuer: 'Continuer',
   passer: 'Passer cette question',
